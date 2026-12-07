@@ -49,6 +49,18 @@
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function slot(name) { return qs('[data-qs-ad="' + name + '"]'); }
 
+  function faqSection() {
+    var app = qs("#root > div") || qs("#root");
+    if (!app) return null;
+    var h2s = app.querySelectorAll("h2");
+    for (var i = 0; i < h2s.length; i++) {
+      if (/frequently asked questions/i.test(h2s[i].textContent)) {
+        return h2s[i].closest("section") || h2s[i].parentElement;
+      }
+    }
+    return null;
+  }
+
   function fallbackCopy(text, done) {
     var ta = document.createElement("textarea");
     ta.value = text;
@@ -308,19 +320,20 @@
       var header = qs("header", app);
       if (header && header.parentNode) {
         header.parentNode.insertBefore(
-          makeAd("top", "Your banner here", "Top leaderboard - seen by every visitor who opens QR Studio.", "Book top spot"),
+          makeAd("top", "Advertise your product here", "Top banner on every tool - $14/month. Seen by every visitor.", "Book top spot"),
           header.nextSibling
         );
       }
     }
 
-    if (!slot("mid")) {
-      var gen = qs("#generator", app);
-      if (gen && gen.parentNode) {
-        gen.parentNode.insertBefore(
-          makeAd("mid", "Your product, in front of active creators", "Mid-page banner - placed right after the QR generator.", "Book mid-page"),
-          gen.nextSibling
-        );
+    var faq = faqSection();
+    if (faq && faq.parentNode) {
+      var mid = slot("mid");
+      if (!mid) {
+        mid = makeAd("mid", "Your product, in front of active creators", "Mid-page banner after the active tool - $9/month.", "Book mid-page");
+        faq.parentNode.insertBefore(mid, faq);
+      } else if (mid.nextElementSibling !== faq) {
+        faq.parentNode.insertBefore(mid, faq);
       }
     }
 
@@ -328,7 +341,7 @@
       var foot = qs("footer", app);
       if (foot && foot.parentNode) {
         foot.parentNode.insertBefore(
-          makeAd("footer", "Sponsor QR Studio", "Footer banner - site-wide and always visible.", "Book footer"),
+          makeAd("footer", "Sponsor QR Studio", "Footer banner - site-wide and always visible. $5/month.", "Book footer"),
           foot
         );
       }
@@ -346,7 +359,11 @@
     mount();
     var pending;
     new MutationObserver(function () {
-      if (slot("top") && slot("mid") && slot("footer") && qs("#advertise")) return;
+      if (slot("top") && slot("mid") && slot("footer") && qs("#advertise")) {
+        var mid = slot("mid");
+        var faq = faqSection();
+        if (!faq || mid.nextElementSibling === faq) return;
+      }
       clearTimeout(pending);
       pending = setTimeout(mount, 250);
     }).observe(document.body, { childList: true, subtree: true });

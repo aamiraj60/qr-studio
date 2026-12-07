@@ -15,5 +15,63 @@
   </head>
   <body>
     <div id="root"></div>
+    <style>
+      .contact-email{display:inline-flex;align-items:center;gap:4px}
+      .contact-email button{background:none;border:0;padding:0;margin:0;font:inherit;color:#234E57;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+      .contact-email button:hover{color:#0f766e}
+    </style>
+    <script>
+      (function () {
+        var CODE = [108,117,122,122,111,110,105,52,55,64,103,109,97,105,108,46,99,111,109];
+        var OBF = "l𝘂zz𝗼𝗻𝗶47@g𝗺𝗮𝗶𝗹.c𝗼𝗺";
+        function real() { return String.fromCharCode.apply(null, CODE); }
+        function inject() {
+          var footer = document.querySelector("footer");
+          if (!footer || footer.querySelector(".contact-email")) return;
+          var row = footer.querySelector("div");
+          var group = row && row.lastElementChild;
+          if (!group) return;
+          group.style.flexWrap = "wrap";
+          group.style.justifyContent = "center";
+          var sep = document.createElement("span");
+          sep.textContent = "·";
+          sep.setAttribute("aria-hidden", "true");
+          var wrap = document.createElement("span");
+          wrap.className = "contact-email";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "✉ " + OBF;
+          btn.title = "Click to reveal and copy the email address";
+          btn.setAttribute("aria-label", "Contact email, click to reveal");
+          btn.addEventListener("click", function () {
+            if (btn.dataset.revealed === "1") {
+              window.location.href = "mailto:" + real();
+              return;
+            }
+            var addr = real();
+            btn.dataset.revealed = "1";
+            btn.textContent = "✉ " + addr;
+            btn.title = addr + " — click to email";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(addr).then(function () {
+                btn.textContent = "✓ Copied " + addr;
+                setTimeout(function () { btn.textContent = "✉ " + addr; }, 2500);
+              }).catch(function () {});
+            }
+          });
+          wrap.appendChild(btn);
+          group.appendChild(sep);
+          group.appendChild(wrap);
+        }
+        function boot() {
+          inject();
+          var footer = document.querySelector("footer");
+          if (footer) new MutationObserver(inject).observe(footer, { childList: true, subtree: true });
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+        else boot();
+        var n = 0, t = setInterval(function () { inject(); if (++n > 20) clearInterval(t); }, 500);
+      })();
+    </script>
   </body>
 </html>

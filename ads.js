@@ -22,21 +22,21 @@
     {
       id: "footer",
       name: "Footer banner",
-      price: "$19",
+      price: "$5",
       per: "/month",
       points: ["One banner above the footer", "Shown on every page visit", 'Sponsored link with rel="sponsored"']
     },
     {
       id: "mid",
       name: "Mid-page banner",
-      price: "$39",
+      price: "$9",
       per: "/month",
       points: ["Banner right after the QR generator", "High-attention placement", 'Sponsored link with rel="sponsored"']
     },
     {
       id: "top",
       name: "Top leaderboard",
-      price: "$69",
+      price: "$14",
       per: "/month",
       best: true,
       points: ["First thing every visitor sees", "970x90 or responsive creative", 'Sponsored link with rel="sponsored"']
@@ -151,12 +151,12 @@
     sec.className = "qs-adv";
     sec.innerHTML =
       '<div class="qs-adv-head">' +
-        '<span class="qs-adv-kicker">Advertise on QR Studio</span>' +
+        '<span class="qs-adv-kicker">Advertise on QR Studio &middot; Launch pricing</span>' +
         '<h2>Reach people while they create QR codes</h2>' +
         '<p>QR Studio is a free, no-signup tool used by shops, designers, event planners and small teams. Put your product in front of them with a clearly labelled sponsored placement.</p>' +
       '</div>' +
       '<div class="qs-adv-grid"></div>' +
-      '<p class="qs-adv-note">Take all three placements for <strong>$99/month</strong>. Custom campaigns, UPI/INR billing and longer terms available. ' +
+      '<p class="qs-adv-note">Take all three placements for <strong>$19/month</strong>. Launch pricing for the first 10 advertisers &mdash; no setup fee, cancel anytime. UPI/INR billing available. ' +
         '<button type="button" class="qs-adv-link" data-qs-book="bundle">Send an enquiry</button></p>';
 
     var grid = sec.querySelector(".qs-adv-grid");
@@ -204,16 +204,17 @@
           '<label>Placement<select name="plan"></select></label>' +
           '<label>Message<textarea name="msg" rows="3" placeholder="Budget, timing, anything else"></textarea></label>' +
           '<div class="qs-form-row">' +
-            '<button type="submit" class="qs-btn qs-btn-primary">Send enquiry</button>' +
-            '<button type="button" class="qs-btn qs-btn-ghost qs-copy">Copy contact email</button>' +
+            '<button type="submit" class="qs-btn qs-btn-primary">Send via Gmail</button>' +
+            '<button type="button" class="qs-btn qs-btn-ghost qs-mailto">Use email app</button>' +
+            '<button type="button" class="qs-btn qs-btn-ghost qs-copy">Copy email</button>' +
           '</div>' +
-          '<p class="qs-form-note">Banners are reviewed. No adult, gambling, crypto-hype or misleading ads. Paid links use rel="sponsored".</p>' +
+          '<p class="qs-form-note">Opens Gmail compose addressed to us. No Gmail? Use your email app. Banners are reviewed. No adult, gambling, crypto-hype or misleading ads. Paid links use rel="sponsored".</p>' +
         '</form>' +
       '</div>';
     document.body.appendChild(modal);
 
     var select = modal.querySelector("select");
-    PLANS.concat([{ id: "bundle", name: "All three placements", price: "$99", per: "/month" }]).forEach(function (p) {
+    PLANS.concat([{ id: "bundle", name: "All three placements", price: "$19", per: "/month" }]).forEach(function (p) {
       var o = document.createElement("option");
       o.value = p.id;
       o.textContent = p.name + " - " + p.price + p.per;
@@ -243,20 +244,44 @@
       });
     });
 
+    function val(f, n) {
+      var el = f.elements[n];
+      return el ? el.value : "";
+    }
+
+    function enquiry(f) {
+      var planEl = f.elements.plan;
+      var plan = planEl.options[planEl.selectedIndex].textContent;
+      return {
+        subject: "QR Studio ad enquiry - " + plan,
+        body: "Name: " + val(f, "name") +
+          "\nEmail: " + val(f, "email") +
+          "\nWebsite: " + val(f, "site") +
+          "\nBanner: " + val(f, "banner") +
+          "\nPlacement: " + plan +
+          "\n\n" + val(f, "msg")
+      };
+    }
+
     modal.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
-      var f = e.target;
-      var plan = f.plan.options[f.plan.selectedIndex].textContent;
-      var subject = "QR Studio ad enquiry - " + plan;
-      var body = "Name: " + f.name.value +
-        "\nEmail: " + f.email.value +
-        "\nWebsite: " + f.site.value +
-        "\nBanner: " + f.banner.value +
-        "\nPlacement: " + plan +
-        "\n\n" + f.msg.value;
+      var p = enquiry(e.target);
+      window.open(
+        "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email()) +
+        "&su=" + encodeURIComponent(p.subject) +
+        "&body=" + encodeURIComponent(p.body),
+        "_blank",
+        "noopener"
+      );
+    });
+
+    modal.querySelector(".qs-mailto").addEventListener("click", function () {
+      var f = modal.querySelector("form");
+      if (!f.reportValidity()) return;
+      var p = enquiry(f);
       window.location.href = "mailto:" + email() +
-        "?subject=" + encodeURIComponent(subject) +
-        "&body=" + encodeURIComponent(body);
+        "?subject=" + encodeURIComponent(p.subject) +
+        "&body=" + encodeURIComponent(p.body);
     });
   }
 

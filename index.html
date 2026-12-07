@@ -25,6 +25,16 @@
         var CODE = [108,117,122,122,111,110,105,52,55,64,103,109,97,105,108,46,99,111,109];
         var OBF = "l𝘂zz𝗼𝗻𝗶47@g𝗺𝗮𝗶𝗹.c𝗼𝗺";
         function real() { return String.fromCharCode.apply(null, CODE); }
+        function fallback(text, done) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;left:-9999px;top:0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
         function inject() {
           var footer = document.querySelector("footer");
           if (!footer || footer.querySelector(".contact-email")) return;
@@ -41,22 +51,18 @@
           var btn = document.createElement("button");
           btn.type = "button";
           btn.textContent = "✉ " + OBF;
-          btn.title = "Click to reveal and copy the email address";
-          btn.setAttribute("aria-label", "Contact email, click to reveal");
+          btn.title = "Click to copy the email address";
+          btn.setAttribute("aria-label", "Contact email, click to copy");
           btn.addEventListener("click", function () {
-            if (btn.dataset.revealed === "1") {
-              window.location.href = "mailto:" + real();
-              return;
-            }
             var addr = real();
-            btn.dataset.revealed = "1";
-            btn.textContent = "✉ " + addr;
-            btn.title = addr + " — click to email";
+            function done() {
+              btn.textContent = "✓ Email copied";
+              setTimeout(function () { btn.textContent = "✉ " + OBF; }, 2000);
+            }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(addr).then(function () {
-                btn.textContent = "✓ Copied " + addr;
-                setTimeout(function () { btn.textContent = "✉ " + addr; }, 2500);
-              }).catch(function () {});
+              navigator.clipboard.writeText(addr).then(done).catch(function () { fallback(addr, done); });
+            } else {
+              fallback(addr, done);
             }
           });
           wrap.appendChild(btn);

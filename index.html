@@ -17,14 +17,43 @@
     <div id="root"></div>
     <style>
       .contact-email{display:inline-flex;align-items:center;gap:4px}
-      .contact-email button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
-      .contact-email button:hover{color:#234E57}
+      .contact-email .email-btn{display:inline-flex;align-items:center;background:none;border:0;padding:0;margin:0;cursor:pointer;line-height:0}
+      .contact-email canvas{display:block}
+      .contact-email .email-status{font-size:10px;color:#0f766e}
     </style>
     <script>
       (function () {
         var CODE = [108,117,122,122,111,110,105,52,55,64,103,109,97,105,108,46,99,111,109];
-        var OBF = "l𝘂zz𝗼𝗻𝗶47@g𝗺𝗮𝗶𝗹.c𝗼𝗺";
         function real() { return String.fromCharCode.apply(null, CODE); }
+        function draw(cv) {
+          var dpr = window.devicePixelRatio || 1;
+          var text = real();
+          var font = '500 12px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+          var ctx = cv.getContext("2d");
+          if (!ctx) return;
+          ctx.font = font;
+          var w = Math.ceil(ctx.measureText(text).width) + 8;
+          var h = 18;
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
+          cv.style.width = w + "px";
+          cv.style.height = h + "px";
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.font = font;
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#5b6770";
+          var x = 4;
+          for (var i = 0; i < text.length; i++) {
+            var ch = text.charAt(i);
+            var cw = ctx.measureText(ch).width;
+            ctx.save();
+            ctx.translate(x, h / 2 + (Math.random() - 0.5) * 0.8);
+            ctx.rotate((Math.random() - 0.5) * 0.05);
+            ctx.fillText(ch, 0, 0);
+            ctx.restore();
+            x += cw + 0.2;
+          }
+        }
         function fallback(text, done) {
           var ta = document.createElement("textarea");
           ta.value = text;
@@ -48,16 +77,26 @@
           sep.setAttribute("aria-hidden", "true");
           var wrap = document.createElement("span");
           wrap.className = "contact-email";
+          var icon = document.createElement("span");
+          icon.textContent = "✉";
+          icon.setAttribute("aria-hidden", "true");
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.textContent = "✉ " + OBF;
-          btn.title = "Click to copy the email address";
-          btn.setAttribute("aria-label", "Contact email, click to copy");
+          btn.className = "email-btn";
+          btn.title = "Click to copy email";
+          btn.setAttribute("aria-label", "Email address, click to copy");
+          var cv = document.createElement("canvas");
+          cv.setAttribute("role", "img");
+          cv.setAttribute("aria-label", "Email address");
+          btn.appendChild(cv);
+          var status = document.createElement("span");
+          status.className = "email-status";
+          status.setAttribute("aria-live", "polite");
           btn.addEventListener("click", function () {
             var addr = real();
             function done() {
-              btn.textContent = "✓ Email copied";
-              setTimeout(function () { btn.textContent = "✉ " + OBF; }, 2000);
+              status.textContent = "✓ Copied";
+              setTimeout(function () { status.textContent = ""; }, 2000);
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(addr).then(done).catch(function () { fallback(addr, done); });
@@ -65,9 +104,13 @@
               fallback(addr, done);
             }
           });
+          wrap.appendChild(icon);
           wrap.appendChild(btn);
+          wrap.appendChild(status);
           group.appendChild(sep);
           group.appendChild(wrap);
+          draw(cv);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(cv); });
         }
         function boot() {
           inject();
